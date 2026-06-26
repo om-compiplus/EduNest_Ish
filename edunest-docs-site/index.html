@@ -1,0 +1,985 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EduNest Documentation</title>
+<meta name="description" content="Complete documentation for EduNest, a full stack online learning platform built with React, Express, and MongoDB.">
+
+<style>
+  :root {
+    --paper: #FCFBF8;
+    --surface: #FFFFFF;
+    --ink: #15171C;
+    --ink-2: #2B2F38;
+    --muted: #5A626E;
+    --faint: #8A929E;
+    --line: #E7E8EC;
+    --line-soft: #F0F1F3;
+    --accent: #FFC81F;
+    --accent-deep: #9A5B00;
+    --accent-wash: #FFF7E0;
+    --code-bg: #1A1D23;
+    --code-text: #E4E7EC;
+    --code-faint: #8B94A3;
+    --sidebar: #15171C;
+    --sidebar-2: #1E212A;
+    --sidebar-text: #A7AEBB;
+    --sidebar-faint: #6B7280;
+    --radius: 10px;
+    --maxread: 50rem;
+    --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --mono: ui-monospace, "Cascadia Code", "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    * { animation: none !important; transition: none !important; }
+  }
+
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink-2);
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* ---------- Layout ---------- */
+  .layout {
+    display: grid;
+    grid-template-columns: 278px minmax(0, 1fr);
+    min-height: 100vh;
+  }
+
+  /* ---------- Sidebar ---------- */
+  .sidebar {
+    background: var(--sidebar);
+    color: var(--sidebar-text);
+    position: sticky;
+    top: 0;
+    align-self: start;
+    height: 100vh;
+    overflow-y: auto;
+    border-right: 1px solid #000;
+    padding: 28px 18px 40px;
+    scrollbar-width: thin;
+    scrollbar-color: #3a3f4a transparent;
+  }
+  .sidebar::-webkit-scrollbar { width: 8px; }
+  .sidebar::-webkit-scrollbar-thumb { background: #33373f; border-radius: 8px; }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 4px 10px 22px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid #2a2e37;
+  }
+  .brand-mark {
+    width: 34px; height: 34px;
+    border-radius: 9px;
+    background: var(--accent);
+    color: #1a1300;
+    display: grid; place-items: center;
+    font-weight: 800; font-size: 1.25rem;
+    flex: none;
+  }
+  .brand-name { color: #fff; font-weight: 700; font-size: 1.12rem; letter-spacing: -0.01em; }
+  .brand-name b { color: var(--accent); font-weight: 700; }
+  .brand-sub { display: block; font-size: 0.7rem; color: var(--sidebar-faint); font-weight: 500; letter-spacing: 0.04em; }
+
+  .nav-label {
+    text-transform: uppercase;
+    font-size: 0.66rem;
+    letter-spacing: 0.16em;
+    color: var(--sidebar-faint);
+    font-weight: 600;
+    padding: 14px 12px 8px;
+  }
+  .nav a {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    padding: 7px 12px;
+    border-radius: 7px;
+    color: var(--sidebar-text);
+    text-decoration: none;
+    font-size: 0.9rem;
+    line-height: 1.35;
+    transition: background 0.15s, color 0.15s;
+  }
+  .nav a .num {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    color: var(--sidebar-faint);
+    font-variant-numeric: tabular-nums;
+    flex: none;
+    min-width: 16px;
+  }
+  .nav a:hover { background: var(--sidebar-2); color: #fff; }
+  .nav a.active {
+    background: var(--sidebar-2);
+    color: #fff;
+    box-shadow: inset 3px 0 0 var(--accent);
+  }
+  .nav a.active .num { color: var(--accent); }
+
+  /* ---------- Content ---------- */
+  .content {
+    padding: 0 clamp(20px, 5vw, 76px);
+    max-width: calc(var(--maxread) + 152px);
+  }
+  .content-inner { max-width: var(--maxread); padding-bottom: 120px; }
+
+  /* ---------- Hero ---------- */
+  .hero {
+    padding: clamp(48px, 7vw, 84px) 0 40px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 8px;
+  }
+  .eyebrow {
+    text-transform: uppercase;
+    font-size: 0.72rem;
+    letter-spacing: 0.18em;
+    font-weight: 700;
+    color: var(--accent-deep);
+    margin: 0 0 16px;
+  }
+  .hero h1 {
+    font-size: clamp(2.3rem, 5vw, 3.2rem);
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    font-weight: 800;
+    color: var(--ink);
+    margin: 0 0 18px;
+    text-wrap: balance;
+  }
+  .hero .lede {
+    font-size: 1.18rem;
+    line-height: 1.6;
+    color: var(--muted);
+    max-width: 40rem;
+    margin: 0 0 26px;
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    color: var(--ink-2);
+  }
+  .chip.solid { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+  /* ---------- Sections ---------- */
+  section { padding-top: 30px; scroll-margin-top: 24px; }
+  .sec-head { display: flex; align-items: center; gap: 14px; margin: 26px 0 18px; }
+  .sec-num {
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #1a1300;
+    background: var(--accent);
+    border-radius: 7px;
+    padding: 4px 9px;
+    font-variant-numeric: tabular-nums;
+    flex: none;
+  }
+  h2 {
+    font-size: clamp(1.5rem, 2.6vw, 1.95rem);
+    letter-spacing: -0.02em;
+    font-weight: 750;
+    color: var(--ink);
+    margin: 0;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+  h3 {
+    font-size: 1.12rem;
+    font-weight: 700;
+    color: var(--ink);
+    margin: 34px 0 10px;
+    letter-spacing: -0.01em;
+  }
+  h4 { font-size: 0.96rem; font-weight: 700; color: var(--ink-2); margin: 22px 0 6px; }
+  p { margin: 0 0 16px; }
+  .content a { color: var(--accent-deep); text-decoration: none; border-bottom: 1px solid #e6cda0; }
+  .content a:hover { border-bottom-color: var(--accent-deep); }
+
+  ul, ol { margin: 0 0 18px; padding-left: 1.3em; }
+  li { margin: 4px 0; }
+  li::marker { color: var(--faint); }
+
+  strong { color: var(--ink); font-weight: 650; }
+
+  code {
+    font-family: var(--mono);
+    font-size: 0.85em;
+    background: var(--accent-wash);
+    color: #6b3e00;
+    padding: 1px 6px;
+    border-radius: 5px;
+    border: 1px solid #f2e4c2;
+  }
+
+  /* ---------- Code blocks ---------- */
+  .code {
+    position: relative;
+    margin: 0 0 22px;
+    border-radius: var(--radius);
+    overflow: hidden;
+    border: 1px solid #2a2e37;
+    background: var(--code-bg);
+  }
+  .code pre {
+    margin: 0;
+    padding: 18px 20px;
+    overflow-x: auto;
+    font-family: var(--mono);
+    font-size: 0.84rem;
+    line-height: 1.65;
+    color: var(--code-text);
+  }
+  .code pre::-webkit-scrollbar { height: 8px; }
+  .code pre::-webkit-scrollbar-thumb { background: #3a3f4a; border-radius: 8px; }
+  .code .copy {
+    position: absolute; top: 9px; right: 9px;
+    font-family: var(--sans);
+    font-size: 0.7rem; font-weight: 600;
+    color: var(--code-faint);
+    background: #262a32;
+    border: 1px solid #363b45;
+    border-radius: 6px;
+    padding: 4px 9px;
+    cursor: pointer;
+    opacity: 0; transition: opacity 0.15s, color 0.15s;
+  }
+  .code:hover .copy { opacity: 1; }
+  .code .copy:hover { color: var(--accent); border-color: var(--accent); }
+  .code .copy.done { color: #7CD992; border-color: #2f5a3a; }
+  .code .cmt { color: var(--code-faint); }
+
+  /* ---------- Tables ---------- */
+  .table-wrap { overflow-x: auto; margin: 0 0 22px; border: 1px solid var(--line); border-radius: var(--radius); }
+  table { border-collapse: collapse; width: 100%; font-size: 0.88rem; }
+  th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line-soft); vertical-align: top; }
+  th {
+    background: #FAF8F2;
+    color: var(--ink);
+    font-weight: 700;
+    font-size: 0.74rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    border-bottom: 2px solid var(--accent);
+    white-space: nowrap;
+  }
+  tr:last-child td { border-bottom: none; }
+  tbody tr:hover { background: #FAFAF7; }
+  td code { white-space: nowrap; }
+  .method { font-family: var(--mono); font-weight: 700; font-size: 0.78rem; }
+  .m-get { color: #1f7a4d; }
+  .m-post { color: #9A5B00; }
+  .m-put { color: #1f5f9a; }
+  .m-del { color: #b03030; }
+
+  /* ---------- Callout ---------- */
+  .note {
+    display: flex; gap: 13px;
+    background: var(--accent-wash);
+    border: 1px solid #f1e3bf;
+    border-left: 3px solid var(--accent);
+    border-radius: var(--radius);
+    padding: 15px 17px;
+    margin: 0 0 22px;
+    font-size: 0.92rem;
+    color: #5c4a1f;
+  }
+  .note .ic { flex: none; font-weight: 800; color: var(--accent-deep); }
+  .note strong { color: #4a3a14; }
+
+  /* ---------- Diagram ---------- */
+  .diagram {
+    background: var(--code-bg);
+    color: var(--code-text);
+    border-radius: var(--radius);
+    padding: 22px 24px;
+    margin: 0 0 22px;
+    overflow-x: auto;
+    border: 1px solid #2a2e37;
+  }
+  .diagram pre { margin: 0; font-family: var(--mono); font-size: 0.82rem; line-height: 1.6; color: #cfd4dc; }
+  .diagram .hl { color: var(--accent); }
+
+  /* ---------- Role cards ---------- */
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin: 0 0 22px; }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+  }
+  .card h4 { margin: 0 0 4px; display: flex; align-items: center; gap: 8px; font-size: 1rem; }
+  .card .tag { font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.1em; font-weight: 700; color: var(--accent-deep); background: var(--accent-wash); padding: 3px 8px; border-radius: 999px; }
+  .card ul { margin: 12px 0 0; font-size: 0.88rem; color: var(--muted); }
+  .card li { margin: 5px 0; }
+
+  /* ---------- Footer ---------- */
+  .foot { border-top: 1px solid var(--line); margin-top: 60px; padding: 26px 0 0; color: var(--faint); font-size: 0.84rem; }
+
+  /* ---------- Mobile ---------- */
+  .menu-btn {
+    display: none;
+    position: fixed; top: 14px; left: 14px; z-index: 50;
+    background: var(--ink); color: #fff;
+    border: none; border-radius: 8px;
+    width: 42px; height: 42px;
+    font-size: 1.2rem; cursor: pointer;
+    align-items: center; justify-content: center;
+  }
+  .scrim { display: none; }
+
+  @media (max-width: 880px) {
+    .layout { grid-template-columns: 1fr; }
+    .menu-btn { display: flex; }
+    .sidebar {
+      position: fixed; z-index: 60;
+      width: 286px; left: 0; top: 0;
+      transform: translateX(-105%);
+      transition: transform 0.25s ease;
+    }
+    .sidebar.open { transform: translateX(0); }
+    .scrim.show { display: block; position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 55; }
+    .content { padding: 0 22px; }
+    .hero { padding-top: 70px; }
+  }
+</style>
+</head>
+<body>
+<button class="menu-btn" id="menuBtn" aria-label="Toggle navigation">&#9776;</button>
+<div class="scrim" id="scrim"></div>
+
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-mark">E</div>
+      <div>
+        <span class="brand-name">Edu<b>Nest</b></span>
+        <span class="brand-sub">Documentation</span>
+      </div>
+    </div>
+    <div class="nav-label">Contents</div>
+    <nav class="nav" id="nav">
+      <a href="#overview"><span class="num">01</span> Feature overview</a>
+      <a href="#stack"><span class="num">02</span> Technology stack</a>
+      <a href="#architecture"><span class="num">03</span> How it fits together</a>
+      <a href="#structure"><span class="num">04</span> Project structure</a>
+      <a href="#prereq"><span class="num">05</span> Prerequisites &amp; accounts</a>
+      <a href="#env"><span class="num">06</span> Environment variables</a>
+      <a href="#install"><span class="num">07</span> Installation</a>
+      <a href="#run"><span class="num">08</span> Running locally</a>
+      <a href="#seed"><span class="num">09</span> Seeding demo data</a>
+      <a href="#auth"><span class="num">10</span> Auth &amp; authorization</a>
+      <a href="#models"><span class="num">11</span> Data models</a>
+      <a href="#api"><span class="num">12</span> REST API reference</a>
+      <a href="#frontend"><span class="num">13</span> Frontend architecture</a>
+      <a href="#flows"><span class="num">14</span> Key flows explained</a>
+      <a href="#deploy"><span class="num">15</span> Deployment</a>
+      <a href="#trouble"><span class="num">16</span> Troubleshooting</a>
+      <a href="#scripts"><span class="num">17</span> Scripts reference</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+    <div class="content-inner">
+
+      <header class="hero">
+        <p class="eyebrow">Full Stack Learning Platform</p>
+        <h1>EduNest Documentation</h1>
+        <p class="lede">A complete online learning platform where students enrol in courses, watch lectures, take quizzes, and earn certificates, while instructors build courses and admins run the show. This is the full guide: what it does, how it is built, and how to set it up and run it.</p>
+        <div class="chips">
+          <span class="chip solid">React 18</span>
+          <span class="chip solid">Express + MongoDB</span>
+          <span class="chip">Razorpay</span>
+          <span class="chip">Cloudinary</span>
+          <span class="chip">3 roles</span>
+        </div>
+      </header>
+
+      <!-- 01 -->
+      <section id="overview">
+        <div class="sec-head"><span class="sec-num">01</span><h2>Feature overview</h2></div>
+        <p>The platform has three roles, and each one sees a different set of features.</p>
+        <div class="cards">
+          <div class="card">
+            <h4>Student <span class="tag">role</span></h4>
+            <ul>
+              <li>Sign up with an emailed one time password</li>
+              <li>Browse by category, search, and read course details</li>
+              <li>Cart, wishlist, and Razorpay checkout (or free enrol)</li>
+              <li>Watch lectures, take quizzes, and track progress</li>
+              <li>Take timestamped notes and ask questions</li>
+              <li>Earn certificates and write reviews and blogs</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h4>Instructor <span class="tag">role</span></h4>
+            <ul>
+              <li>Build courses with a three step wizard</li>
+              <li>Add sections and lectures (video, YouTube, quiz, notes)</li>
+              <li>Edit and delete courses</li>
+              <li>Post announcements to enrolled students</li>
+              <li>View an analytics dashboard with charts</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h4>Admin <span class="tag">role</span></h4>
+            <ul>
+              <li>View platform statistics and revenue</li>
+              <li>Manage users, roles, and account status</li>
+              <li>Manage all courses and categories</li>
+              <li>Manage blog content</li>
+            </ul>
+          </div>
+        </div>
+        <p>Shared across every role: profile editing and avatar upload, password change, account deletion, in app notifications, blog reading and commenting, and the static pages (About, Contact, Careers, Teach, Privacy Policy, Terms of Service).</p>
+      </section>
+
+      <!-- 02 -->
+      <section id="stack">
+        <div class="sec-head"><span class="sec-num">02</span><h2>Technology stack</h2></div>
+        <h3>Frontend</h3>
+        <p>React 18 on Create React App, with Redux Toolkit and React Redux for state, React Router v6 for routing, and Tailwind CSS for styling. Axios handles HTTP, React Hook Form handles forms, and React Hot Toast handles notifications. Chart.js and Recharts power the instructor analytics, while Swiper, Video React, React Markdown, and Showdown handle sliders, the player, and rich text.</p>
+        <h3>Backend</h3>
+        <p>Node.js with Express 4 and MongoDB through Mongoose 8. Authentication uses JSON Web Tokens with bcryptjs for password hashing. Nodemailer sends email, an OTP generator creates signup codes, and Helmet plus express-rate-limit add basic hardening when installed. Uploads are handled by express-fileupload.</p>
+        <h3>Third party services</h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Service</th><th>Used for</th></tr></thead>
+          <tbody>
+            <tr><td>MongoDB Atlas</td><td>The database</td></tr>
+            <tr><td>Cloudinary</td><td>Image and video storage</td></tr>
+            <tr><td>Razorpay</td><td>Payments</td></tr>
+            <tr><td>Gmail SMTP</td><td>Transactional email</td></tr>
+          </tbody>
+        </table></div>
+      </section>
+
+      <!-- 03 -->
+      <section id="architecture">
+        <div class="sec-head"><span class="sec-num">03</span><h2>How the system fits together</h2></div>
+        <p>The project is a single page application backed by a REST API. The React app talks only to the Express API and never touches the database directly.</p>
+        <div class="diagram"><pre>  <span class="hl">Browser</span> (React SPA, port 3000)
+        |
+        |  HTTP + JSON, JWT in Authorization header
+        v
+  <span class="hl">Express API</span> (Node, port 4000) ---> MongoDB Atlas   (data)
+        |                        ---> Cloudinary      (media)
+        |                        ---> Razorpay        (payments)
+        |                        ---> Gmail SMTP      (email)
+        v
+  REST routes under /api/v1</pre></div>
+        <ul>
+          <li>The API base path is <code>/api/v1</code>. The frontend reads it from <code>REACT_APP_BASE_URL</code>.</li>
+          <li>After login the JWT is stored in <code>localStorage</code> and sent as a <code>Bearer</code> token. The server can also read it from a cookie or the request body.</li>
+          <li>Media is uploaded to Cloudinary, and only the resulting URL is saved in MongoDB.</li>
+          <li>Payments run through Razorpay: the server creates an order, the browser completes checkout, and the server verifies the signature before enrolling the student.</li>
+        </ul>
+      </section>
+
+      <!-- 04 -->
+      <section id="structure">
+        <div class="sec-head"><span class="sec-num">04</span><h2>Project structure</h2></div>
+        <p>The repository has two parts: the React app at the root and the Express server under <code>server</code>.</p>
+        <div class="code"><pre>EduNest_Upgrade/
+├── public/                 Static assets and the HTML shell
+├── src/                    React application
+│   ├── App.jsx             Route definitions and role gating
+│   ├── index.js            Store, Provider, Router, Toaster
+│   ├── assets/             Images and logos
+│   ├── components/
+│   │   ├── Common/         Navbar, Footer, modal, buttons
+│   │   └── core/
+│   │       ├── Auth/       Route guards and auth forms
+│   │       ├── Catalog/    Course cards and sliders
+│   │       ├── Course/     Public course detail pieces
+│   │       ├── Dashboard/  The largest area (wizard, admin, cart)
+│   │       ├── HomePage/   Landing page sections
+│   │       └── ViewCourse/ The course player feature set
+│   ├── data/               Static config (nav, footer, sidebar)
+│   ├── pages/              Top level routed pages
+│   ├── reducer/            Root reducer (combines slices)
+│   ├── services/           apiConnector, apis, operations/
+│   ├── slices/             Redux Toolkit slices
+│   └── utils/              Constants and formatters
+│
+├── server/                 Express API
+│   ├── index.js            App setup, middleware, route mounting
+│   ├── config/             database, cloudinary, razorpay
+│   ├── controllers/        Request handlers per resource
+│   ├── middleware/auth.js  JWT auth and role guards
+│   ├── models/             Mongoose schemas
+│   ├── routes/             Route definitions per resource
+│   ├── mail/templates/     HTML email templates
+│   └── utils/              mailSender, imageUploader, helpers
+│
+├── package.json            Frontend dependencies and scripts
+├── tailwind.config.js      Tailwind theme and colors
+└── vercel.json             SPA rewrite for Vercel</pre></div>
+        <p>The dashboard area under <code>src/components/core/Dashboard</code> is the richest part of the UI. It holds the add course wizard, the edit flow, the cart, settings, instructor tables and charts, the admin panel, blog management, notes, notifications, and the certificate viewer.</p>
+      </section>
+
+      <!-- 05 -->
+      <section id="prereq">
+        <div class="sec-head"><span class="sec-num">05</span><h2>Prerequisites and external accounts</h2></div>
+        <p>You need Node.js version 18 or newer (it also runs on newer versions), plus four external service accounts. Each provides a few values that go into the environment files.</p>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Service</th><th>Why it is needed</th><th>What you get</th></tr></thead>
+          <tbody>
+            <tr><td>MongoDB Atlas</td><td>The database</td><td>A connection string</td></tr>
+            <tr><td>Cloudinary</td><td>Image and video uploads</td><td>Cloud name, API key, API secret</td></tr>
+            <tr><td>Razorpay</td><td>Payments (test mode is fine)</td><td>A test key id and key secret</td></tr>
+            <tr><td>Gmail (app password)</td><td>OTP, reset, receipts</td><td>An address and a 16 char app password</td></tr>
+          </tbody>
+        </table></div>
+        <ul>
+          <li><strong>MongoDB Atlas.</strong> Create a free M0 cluster, add a database user, then under Network Access allow your IP (or <code>0.0.0.0/0</code> for development). Copy the string from Connect, then Drivers.</li>
+          <li><strong>Cloudinary.</strong> The dashboard home page shows the cloud name, API key, and API secret.</li>
+          <li><strong>Razorpay.</strong> Stay in Test Mode and generate a test key under Settings, then API Keys. The secret is shown only once.</li>
+          <li><strong>Gmail app password.</strong> Turn on 2 Step Verification, then create an app password under Security, then App passwords. Use that 16 character value, not your normal password.</li>
+        </ul>
+        <div class="note"><span class="ic">i</span><div>The minimum to boot the server and log in with seeded accounts is the MongoDB string, a JWT secret, and a Razorpay key pair. The Razorpay client is created at startup, so its keys must be present even before you take a payment.</div></div>
+      </section>
+
+      <!-- 06 -->
+      <section id="env">
+        <div class="sec-head"><span class="sec-num">06</span><h2>Environment variables</h2></div>
+        <p>There are two environment files, and neither is committed to git. Copy the templates and fill in real values.</p>
+        <h3>Backend: <code>server/.env</code></h3>
+        <div class="code"><pre>MONGODB_URL=your_mongodb_connection_string
+JWT_SECRET=any_long_random_string
+MAIL_HOST=smtp.gmail.com
+MAIL_USER=your_email@gmail.com
+MAIL_PASS=your_16_char_app_password
+CLOUD_NAME=your_cloudinary_cloud_name
+API_KEY=your_cloudinary_api_key
+API_SECRET=your_cloudinary_api_secret
+FOLDER_NAME=edunest
+RAZORPAY_KEY=rzp_test_xxxxxxxxxxxxxx
+RAZORPAY_SECRET=your_razorpay_key_secret
+FRONTEND_URL=http://localhost:3000
+PORT=4000
+
+<span class="cmt"># Admin account used by the create-admin seed route</span>
+ADMIN_EMAIL=admin@edunest.com
+ADMIN_PASSWORD=Admin@1234</pre></div>
+        <h3>Frontend: <code>.env</code> (project root)</h3>
+        <div class="code"><pre>REACT_APP_BASE_URL=http://localhost:4000/api/v1
+REACT_APP_RAZORPAY_KEY=rzp_test_xxxxxxxxxxxxxx</pre></div>
+        <div class="note"><span class="ic">!</span><div>The short <code>mongodb+srv://</code> form relies on a DNS SRV lookup that some restricted networks block. If you hit that, use the long standard form (<code>mongodb://host1,host2,host3/...</code> with the replica set name), which lists the hosts directly and avoids SRV.</div></div>
+      </section>
+
+      <!-- 07 -->
+      <section id="install">
+        <div class="sec-head"><span class="sec-num">07</span><h2>Installation</h2></div>
+        <p>Clone the repository, then install dependencies for both the frontend and the backend.</p>
+        <div class="code"><pre><span class="cmt"># from the project root, install the frontend</span>
+npm install
+
+<span class="cmt"># install the backend</span>
+cd server
+npm install
+cd ..</pre></div>
+        <p>Then create the two environment files from the templates and fill them in.</p>
+        <div class="code"><pre>cp .env.example .env
+cp server/.env.example server/.env</pre></div>
+      </section>
+
+      <!-- 08 -->
+      <section id="run">
+        <div class="sec-head"><span class="sec-num">08</span><h2>Running the app locally</h2></div>
+        <p>Use two terminals.</p>
+        <h4>Terminal 1, the backend</h4>
+        <div class="code"><pre>cd server
+npm run dev      <span class="cmt"># nodemon, restarts on change</span>
+<span class="cmt"># or: npm start  (plain node)</span></pre></div>
+        <p>On a healthy start you will see:</p>
+        <div class="code"><pre>Cloudinary connected
+EduNest server running on port 4000
+DB Connection Success</pre></div>
+        <h4>Terminal 2, the frontend</h4>
+        <div class="code"><pre>npm start</pre></div>
+        <p>The app opens at <code>http://localhost:3000</code> and talks to the API on <code>http://localhost:4000</code>. To build for production, run <code>npm run build</code>, which writes the bundle into the <code>build</code> folder.</p>
+      </section>
+
+      <!-- 09 -->
+      <section id="seed">
+        <div class="sec-head"><span class="sec-num">09</span><h2>Seeding demo data</h2></div>
+        <p>The cluster starts empty. With the backend running, open these GET URLs in a browser to populate it. They are safe to run more than once and skip records that already exist.</p>
+        <div class="table-wrap"><table>
+          <thead><tr><th>URL</th><th>Creates</th></tr></thead>
+          <tbody>
+            <tr><td><code>/api/v1/seed</code></td><td>4 categories, 3 demo accounts, 5 published courses</td></tr>
+            <tr><td><code>/api/v1/seed/create-admin</code></td><td>A standalone admin account from the env values</td></tr>
+            <tr><td><code>/api/v1/seed/blogs</code></td><td>About 15 blog posts (needs the demo accounts first)</td></tr>
+            <tr><td><code>/api/v1/seed/notifications</code></td><td>A few demo notifications for the student</td></tr>
+          </tbody>
+        </table></div>
+        <h4>Demo accounts</h4>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Role</th><th>Email</th><th>Password</th></tr></thead>
+          <tbody>
+            <tr><td>Admin</td><td><code>admin@edunest.com</code></td><td><code>Admin@1234</code></td></tr>
+            <tr><td>Instructor</td><td><code>instructor@edunest.com</code></td><td><code>Demo@1234</code></td></tr>
+            <tr><td>Student</td><td><code>student@edunest.com</code></td><td><code>Demo@1234</code></td></tr>
+          </tbody>
+        </table></div>
+        <p>These accounts skip the OTP step, so they let you log in before email is configured. For Razorpay test mode, use card <code>4111 1111 1111 1111</code>, any future expiry, and any 3 digit CVV.</p>
+      </section>
+
+      <!-- 10 -->
+      <section id="auth">
+        <div class="sec-head"><span class="sec-num">10</span><h2>Authentication and authorization</h2></div>
+        <h3>Signup is a two step flow</h3>
+        <ol>
+          <li>The client calls <code>POST /auth/sendotp</code> with the email. The server rejects a duplicate, otherwise it generates a 6 digit OTP, stores it with a 5 minute expiry, and emails it.</li>
+          <li>The client calls <code>POST /auth/signup</code> with all the fields plus the OTP. The server compares the OTP, hashes the password, creates an empty profile, and creates the user. Signup does not return a token, so the client logs in afterward.</li>
+        </ol>
+        <h3>Login and tokens</h3>
+        <p>Login verifies the password with bcrypt, signs a JWT with the email, user id, and account type (valid for 24 hours), sets it as an httpOnly cookie, and also returns it. The auth middleware reads the token from a cookie, the request body, or the <code>Authorization: Bearer</code> header.</p>
+        <h3>Role guards</h3>
+        <p>The guards <code>isStudent</code>, <code>isInstructor</code>, and <code>isAdmin</code> run after auth. They look the user up fresh in the database, so a role change takes effect immediately. On the frontend, three wrapper components protect routes: <code>PrivateRoute</code> needs a token, <code>OpenRoute</code> is the opposite and keeps logged in users away from login, and <code>AdminRoute</code> needs both a token and an admin account type. Client guards control what is shown; the backend guards are the real enforcement.</p>
+      </section>
+
+      <!-- 11 -->
+      <section id="models">
+        <div class="sec-head"><span class="sec-num">11</span><h2>Data models</h2></div>
+        <p>All models live in <code>server/models</code> and use Mongoose references. The User model is registered with the lowercase name <code>user</code> and CourseProgress with <code>courseProgress</code>, which is why references to them use those lowercase strings.</p>
+
+        <h3>User</h3>
+        <p>The central account record. References a Profile, owns courses, a wishlist, and progress documents.</p>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Field</th><th>Type</th><th>Notes</th></tr></thead>
+          <tbody>
+            <tr><td>firstName, lastName</td><td>String</td><td>required</td></tr>
+            <tr><td>email</td><td>String</td><td>required</td></tr>
+            <tr><td>password</td><td>String</td><td>stored hashed</td></tr>
+            <tr><td>accountType</td><td>String</td><td>Admin, Student, or Instructor</td></tr>
+            <tr><td>additionalDetails</td><td>ref Profile</td><td>required</td></tr>
+            <tr><td>courses, wishlist</td><td>[ref Course]</td><td>owned or enrolled, and saved</td></tr>
+            <tr><td>courseProgress</td><td>[ref courseProgress]</td><td>progress documents</td></tr>
+            <tr><td>image</td><td>String</td><td>avatar URL</td></tr>
+          </tbody>
+        </table></div>
+
+        <h3>Course, Section, SubSection</h3>
+        <p>A course holds an ordered list of sections, and each section holds lectures (sub sections). A lecture supports four content types through its <code>contentType</code> field: <code>video</code>, <code>youtube</code>, <code>quiz</code>, and <code>notes</code>.</p>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Model</th><th>Key fields</th></tr></thead>
+          <tbody>
+            <tr><td>Course</td><td>courseName, courseDescription, instructor, price, thumbnail, tag[], category, courseContent[], ratingAndReviews[], studentsEnroled[], status (Draft or Published)</td></tr>
+            <tr><td>Section</td><td>sectionName, subSection[]</td></tr>
+            <tr><td>SubSection</td><td>title, description, timeDuration, videoUrl, contentType, youtubeVideoId, quiz, notes</td></tr>
+          </tbody>
+        </table></div>
+        <p>The quiz object holds questions (each with a prompt, options, a correct answer index, and an explanation) and a passing score that defaults to 60 percent.</p>
+
+        <h3>Progress, reviews, and learning records</h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Model</th><th>Purpose</th></tr></thead>
+          <tbody>
+            <tr><td>CourseProgress</td><td>Per student per course: completed lectures and per quiz results (score, pass flag, attempts)</td></tr>
+            <tr><td>RatingAndReview</td><td>A rating and review tied to a user and a course</td></tr>
+            <tr><td>Comment</td><td>Threaded questions under lectures, with replies, likes, pin, and an optional video timestamp</td></tr>
+            <tr><td>StudentNote</td><td>A personal note against a video timestamp</td></tr>
+          </tbody>
+        </table></div>
+
+        <h3>Content and system records</h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Model</th><th>Purpose</th></tr></thead>
+          <tbody>
+            <tr><td>Category</td><td>A catalog category with a list of courses</td></tr>
+            <tr><td>Blog</td><td>A post with embedded comments, likes, tags, status, and a view count</td></tr>
+            <tr><td>Announcement</td><td>An instructor message to a course's students</td></tr>
+            <tr><td>Notification</td><td>In app notification; auto deletes after 90 days via a TTL index</td></tr>
+            <tr><td>OTP</td><td>Signup verification code; auto deletes after 5 minutes via a TTL index</td></tr>
+            <tr><td>Profile</td><td>Gender, date of birth, about, and contact number</td></tr>
+          </tbody>
+        </table></div>
+      </section>
+
+      <!-- 12 -->
+      <section id="api">
+        <div class="sec-head"><span class="sec-num">12</span><h2>REST API reference</h2></div>
+        <p>The base path is <code>/api/v1</code>. The guard column lists the middleware that protects each route. Routes with no guard are public.</p>
+
+        <h3>Auth <code>/auth</code></h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Method</th><th>Path</th><th>Guard</th><th>Purpose</th></tr></thead>
+          <tbody>
+            <tr><td><span class="method m-post">POST</span></td><td><code>/auth/sendotp</code></td><td>none</td><td>Send a signup OTP</td></tr>
+            <tr><td><span class="method m-post">POST</span></td><td><code>/auth/signup</code></td><td>none</td><td>Create an account with the OTP</td></tr>
+            <tr><td><span class="method m-post">POST</span></td><td><code>/auth/login</code></td><td>none</td><td>Log in and receive a token</td></tr>
+            <tr><td><span class="method m-post">POST</span></td><td><code>/auth/changepassword</code></td><td>auth</td><td>Change the current password</td></tr>
+            <tr><td><span class="method m-post">POST</span></td><td><code>/auth/reset-password-token</code></td><td>none</td><td>Email a reset link</td></tr>
+            <tr><td><span class="method m-post">POST</span></td><td><code>/auth/reset-password</code></td><td>none</td><td>Set a new password</td></tr>
+          </tbody>
+        </table></div>
+
+        <h3>Profile <code>/profile</code></h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Method</th><th>Path</th><th>Guard</th><th>Purpose</th></tr></thead>
+          <tbody>
+            <tr><td><span class="method m-get">GET</span></td><td><code>/profile/getUserDetails</code></td><td>auth</td><td>Current user details</td></tr>
+            <tr><td><span class="method m-get">GET</span></td><td><code>/profile/getEnrolledCourses</code></td><td>auth</td><td>Enrolled courses</td></tr>
+            <tr><td><span class="method m-put">PUT</span></td><td><code>/profile/updateProfile</code></td><td>auth</td><td>Update profile details</td></tr>
+            <tr><td><span class="method m-put">PUT</span></td><td><code>/profile/updateDisplayPicture</code></td><td>auth</td><td>Upload a new avatar</td></tr>
+            <tr><td><span class="method m-get">GET</span></td><td><code>/profile/instructorDashboard</code></td><td>instructor</td><td>Instructor analytics</td></tr>
+            <tr><td><span class="method m-post">POST</span></td><td><code>/profile/deleteProfile</code></td><td>auth</td><td>Delete the account</td></tr>
+          </tbody>
+        </table></div>
+
+        <h3>Course <code>/course</code></h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Method</th><th>Path</th><th>Guard</th><th>Purpose</th></tr></thead>
+          <tbody>
+            <tr><td><span class="method m-post">POST</span></td><td><code>/course/createCourse</code></td><td>instructor</td><td>Create a course</td></tr>
+            <tr><td><span class="method m-post">POST</span></td><td><code>/course/editCourse</code></td><td>instructor</td><td>Edit a course</td></tr>
+            <tr><td><span class="method m-post">POST</span></td><td><code>/course/addSection</code></td><td>instructor</td><td>Add a section</td></tr>
+            <tr><td><span class="method m-post">POST</span></td><td><code>/course/addSubSection</code></td><td>instructor</td><td>Add a lecture</td></tr>
+            <tr><td><span class="method m-get">GET</span></td><td><code>/course/getInstructorCourses</code></td><td>instructor</td><td>The instructor's courses</td></tr>
+            <tr><td><span class="method m-get">GET</span></td><td><code>/course/getAllCourses</code></td><td>none</td><td>All published courses</td></tr>
+            <tr><td><span class="method m-post">POST</span></td><td><code>/course/getCourseDetails</code></td><td>none</td><td>Public details (no video URLs)</td></tr>
+            <tr><td><span class="method m-post">POST</span></td><td><code>/course/getFullCourseDetails</code></td><td>auth</td><td>Full details with video URLs</td></tr>
+            <tr><td><span class="method m-post">POST</span></td><td><code>/course/updateCourseProgress</code></td><td>student</td><td>Mark a lecture complete</td></tr>
+            <tr><td><span class="method m-post">POST</span></td><td><code>/course/submitQuiz</code></td><td>student</td><td>Submit and grade a quiz</td></tr>
+            <tr><td><span class="method m-post">POST</span></td><td><code>/course/createRating</code></td><td>student</td><td>Add a review</td></tr>
+            <tr><td><span class="method m-get">GET</span></td><td><code>/course/showAllCategories</code></td><td>none</td><td>List categories</td></tr>
+            <tr><td><span class="method m-get">GET</span></td><td><code>/course/getLatestCourses</code></td><td>none</td><td>Newest published courses</td></tr>
+            <tr><td><span class="method m-get">GET</span></td><td><code>/course/getFeaturedCourses</code></td><td>none</td><td>Featured courses</td></tr>
+            <tr><td><span class="method m-get">GET</span></td><td><code>/course/search</code></td><td>none</td><td>Search courses</td></tr>
+          </tbody>
+        </table></div>
+        <p style="font-size:0.88rem;color:var(--muted)">Also present: <code>updateSection</code>, <code>deleteSection</code>, <code>updateSubSection</code>, <code>deleteSubSection</code>, <code>deleteCourse</code>, <code>createCategory</code>, <code>getCategoryPageDetails</code>, <code>getReviews</code>, <code>getAverageRating</code>, and <code>getProgressPercentage</code>.</p>
+
+        <h3>Payment <code>/payment</code></h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Method</th><th>Path</th><th>Guard</th><th>Purpose</th></tr></thead>
+          <tbody>
+            <tr><td><span class="method m-post">POST</span></td><td><code>/payment/capturePayment</code></td><td>student</td><td>Create a Razorpay order</td></tr>
+            <tr><td><span class="method m-post">POST</span></td><td><code>/payment/verifyPayment</code></td><td>student</td><td>Verify the signature and enrol</td></tr>
+            <tr><td><span class="method m-post">POST</span></td><td><code>/payment/enrollFree</code></td><td>student</td><td>Enrol in a free course</td></tr>
+            <tr><td><span class="method m-post">POST</span></td><td><code>/payment/sendPaymentSuccessEmail</code></td><td>student</td><td>Email a receipt</td></tr>
+          </tbody>
+        </table></div>
+
+        <h3>Admin <code>/admin</code> <span style="font-weight:500;color:var(--muted);font-size:0.85rem">(all require admin)</span></h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Method</th><th>Path</th><th>Purpose</th></tr></thead>
+          <tbody>
+            <tr><td><span class="method m-get">GET</span></td><td><code>/admin/stats</code></td><td>Dashboard statistics</td></tr>
+            <tr><td><span class="method m-get">GET</span></td><td><code>/admin/users</code>, <code>/courses</code>, <code>/categories</code></td><td>List all of each</td></tr>
+            <tr><td><span class="method m-post">POST</span></td><td><code>/admin/delete-user</code>, <code>/delete-course</code></td><td>Delete a user or course</td></tr>
+            <tr><td><span class="method m-post">POST</span></td><td><code>/admin/add-category</code>, <code>/delete-category</code></td><td>Manage categories</td></tr>
+            <tr><td><span class="method m-post">POST</span></td><td><code>/admin/change-role</code>, <code>/user-status</code></td><td>Change role or active status</td></tr>
+          </tbody>
+        </table></div>
+
+        <h3>Other resources</h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Prefix</th><th>Routes</th><th>Guard</th></tr></thead>
+          <tbody>
+            <tr><td><code>/blog</code></td><td>getAllBlogs, getBlogDetails, createBlog, editBlog, deleteBlog, toggleLike, addComment, deleteComment, myBlogs</td><td>read public, write auth</td></tr>
+            <tr><td><code>/comments</code></td><td>list, add, edit, delete, like, pin</td><td>auth</td></tr>
+            <tr><td><code>/announcements</code></td><td>create, list, read, delete</td><td>auth</td></tr>
+            <tr><td><code>/notes</code></td><td>save, list, delete</td><td>auth</td></tr>
+            <tr><td><code>/wishlist</code></td><td>toggle, list</td><td>auth</td></tr>
+            <tr><td><code>/certificate</code></td><td>check, generate</td><td>auth</td></tr>
+            <tr><td><code>/notifications</code></td><td>list, mark-read, mark-all-read</td><td>auth</td></tr>
+            <tr><td><code>/reach</code></td><td>contact</td><td>none</td></tr>
+            <tr><td><code>/seed</code></td><td>seed, create-admin, blogs, notifications</td><td>none</td></tr>
+          </tbody>
+        </table></div>
+        <div class="note"><span class="ic">!</span><div>The seed routes are convenient for setup but they are unauthenticated. Disable or remove them before exposing the API publicly.</div></div>
+      </section>
+
+      <!-- 13 -->
+      <section id="frontend">
+        <div class="sec-head"><span class="sec-num">13</span><h2>Frontend architecture</h2></div>
+        <h3>State management</h3>
+        <p>The store combines six Redux Toolkit slices. Persistence is hand rolled with <code>localStorage</code> rather than a library, and only the auth token and the cart are persisted.</p>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Slice</th><th>Holds</th><th>Persisted</th></tr></thead>
+          <tbody>
+            <tr><td>auth</td><td>signup data, loading flag, token</td><td>token</td></tr>
+            <tr><td>profile</td><td>the logged in user</td><td>no</td></tr>
+            <tr><td>course</td><td>the add or edit course wizard state</td><td>no</td></tr>
+            <tr><td>cart</td><td>cart items, total, item count</td><td>yes</td></tr>
+            <tr><td>viewCourse</td><td>player section data, completed lectures</td><td>no</td></tr>
+            <tr><td>notification</td><td>notifications and unread count</td><td>no</td></tr>
+          </tbody>
+        </table></div>
+        <h3>Service layer</h3>
+        <p><code>apiConnector.js</code> is a small wrapper around axios with the signature <code>apiConnector(method, url, body, headers, params)</code>. It does not attach the token automatically; each operation adds the <code>Authorization</code> header when needed. All endpoint URLs live in <code>apis.js</code>. The functions that perform the calls live in <code>services/operations</code>, grouped by area (auth, profile, course details, student features, settings, blog, announcements, and page data).</p>
+        <h3>Routing and pages</h3>
+        <p>Routes are defined in <code>App.jsx</code>. Public routes (home, about, contact, blog, catalog, course details, and the static pages) are open. Login, signup, and password routes use <code>OpenRoute</code>. The dashboard and the course player use <code>PrivateRoute</code>, and individual dashboard routes are gated by account type. A catch all route renders a styled 404 page.</p>
+        <h3>Notable component groups</h3>
+        <ul>
+          <li><strong>AddCourse</strong> is a three step wizard: course information, the curriculum builder, and publish.</li>
+          <li><strong>ViewCourse</strong> holds the video player, the section sidebar, the comments section, student notes, and the review modal.</li>
+          <li><strong>AdminPanel</strong> holds the admin dashboard and blog management.</li>
+          <li><strong>Settings</strong> holds profile editing, the display picture changer, the password form, and account deletion.</li>
+        </ul>
+      </section>
+
+      <!-- 14 -->
+      <section id="flows">
+        <div class="sec-head"><span class="sec-num">14</span><h2>Key flows explained</h2></div>
+        <h3>Buying a course</h3>
+        <ol>
+          <li>The student adds courses to the cart and clicks Buy.</li>
+          <li>The frontend loads the Razorpay script and calls <code>capturePayment</code>, which sums the prices and creates an order.</li>
+          <li>The Razorpay checkout opens. The student pays (with the test card in test mode).</li>
+          <li>On success the frontend calls <code>verifyPayment</code> with the order id, payment id, and signature.</li>
+          <li>The server recomputes the signature with the Razorpay secret. If it matches, it enrols the student, creates a progress document, sends an enrolment email, and creates a notification.</li>
+        </ol>
+        <p>Free courses skip Razorpay and use <code>enrollFree</code> directly.</p>
+        <h3>Course progress and quizzes</h3>
+        <p>Marking a lecture complete finds or creates the progress document and adds the lecture id to the completed list. Submitting a quiz grades the answers against the correct indexes, computes a percentage against the passing score, keeps the best score while counting attempts, and marks the lecture complete on a pass. The response includes per question results and explanations.</p>
+        <h3>Email and media</h3>
+        <p>Email uses Nodemailer with Gmail SMTP, and templates live in <code>server/mail/templates</code> (verification, enrolment, payment success, password update, contact reply). Thumbnails, lecture videos, and avatars are uploaded to Cloudinary through <code>server/utils/imageUploader.js</code>, and only the resulting URL is stored.</p>
+      </section>
+
+      <!-- 15 -->
+      <section id="deploy">
+        <div class="sec-head"><span class="sec-num">15</span><h2>Deployment</h2></div>
+        <p>A common setup is the backend on Render and the frontend on Vercel.</p>
+        <h3>Backend on Render</h3>
+        <ol>
+          <li>Push the repository to GitHub.</li>
+          <li>Create a Web Service with the root directory set to <code>server</code>.</li>
+          <li>Build command <code>npm install</code>, start command <code>npm start</code>.</li>
+          <li>Add every variable from <code>server/.env</code>, set <code>FRONTEND_URL</code> to the deployed frontend, and set <code>NODE_ENV=production</code>.</li>
+        </ol>
+        <h3>Frontend on Vercel</h3>
+        <ol>
+          <li>Import the repository (the framework is Create React App).</li>
+          <li>Build command <code>npm run build</code>, output directory <code>build</code>.</li>
+          <li>Add <code>REACT_APP_BASE_URL</code> (the Render URL plus <code>/api/v1</code>) and <code>REACT_APP_RAZORPAY_KEY</code>.</li>
+        </ol>
+        <p>The included <code>vercel.json</code> rewrites all paths to <code>index.html</code> so client side routing works. After deploying, confirm the production origin is allowed by CORS, run the seed routes once if you want demo data, and switch to live Razorpay keys only when you are ready for real payments.</p>
+      </section>
+
+      <!-- 16 -->
+      <section id="trouble">
+        <div class="sec-head"><span class="sec-num">16</span><h2>Troubleshooting</h2></div>
+        <h4>The backend exits at startup</h4>
+        <p>The Razorpay client is created when the server loads, so <code>RAZORPAY_KEY</code> and <code>RAZORPAY_SECRET</code> must be set. Without them the process stops with a message about a missing key id.</p>
+        <h4>The database will not connect</h4>
+        <ul>
+          <li>Make sure your current IP is allowed under Atlas Network Access (use <code>0.0.0.0/0</code> for development).</li>
+          <li>A DNS error like <code>querySrv ECONNREFUSED</code> means your network is blocking the SRV lookup that <code>mongodb+srv://</code> needs. Switch to the long standard connection string.</li>
+          <li>If the connection opens at the TCP level but fails during the handshake, the network may be blocking or proxying the database port. A mobile hotspot or a VPN usually gets around this. It is a network issue, not a code or credential issue.</li>
+        </ul>
+        <h4>OTP email never arrives</h4>
+        <p>Check the Gmail app password (not the normal password), confirm 2 Step Verification is on, and look in spam. The seeded demo accounts let you log in without email.</p>
+        <h4>Uploads or payments fail</h4>
+        <p>Confirm the three Cloudinary values are correct. For payments in test mode, use card <code>4111 1111 1111 1111</code> with any future expiry and CVV, and confirm the test key matches in both environment files.</p>
+      </section>
+
+      <!-- 17 -->
+      <section id="scripts">
+        <div class="sec-head"><span class="sec-num">17</span><h2>Scripts reference</h2></div>
+        <h3>Frontend (from the project root)</h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+          <tbody>
+            <tr><td><code>npm start</code></td><td>Start the development server on port 3000</td></tr>
+            <tr><td><code>npm run build</code></td><td>Build the production bundle into <code>build</code></td></tr>
+            <tr><td><code>npm test</code></td><td>Run the test runner (no test files are present yet)</td></tr>
+          </tbody>
+        </table></div>
+        <h3>Backend (from <code>server</code>)</h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+          <tbody>
+            <tr><td><code>npm run dev</code></td><td>Start with nodemon and auto restart</td></tr>
+            <tr><td><code>npm start</code></td><td>Start with plain node</td></tr>
+          </tbody>
+        </table></div>
+      </section>
+
+      <footer class="foot">
+        <p>EduNest platform documentation. Keep the environment files private, and rotate any secret that has ever been shared.</p>
+      </footer>
+
+    </div>
+  </main>
+</div>
+
+<script>
+  // Mobile drawer
+  var menuBtn = document.getElementById('menuBtn');
+  var sidebar = document.getElementById('sidebar');
+  var scrim = document.getElementById('scrim');
+  function closeNav() { sidebar.classList.remove('open'); scrim.classList.remove('show'); }
+  menuBtn.addEventListener('click', function () {
+    var open = sidebar.classList.toggle('open');
+    scrim.classList.toggle('show', open);
+  });
+  scrim.addEventListener('click', closeNav);
+
+  // Close drawer on nav click (mobile)
+  var navLinks = Array.prototype.slice.call(document.querySelectorAll('#nav a'));
+  navLinks.forEach(function (a) {
+    a.addEventListener('click', function () { if (window.innerWidth <= 880) closeNav(); });
+  });
+
+  // Scroll spy
+  var sections = Array.prototype.slice.call(document.querySelectorAll('main section'));
+  var byId = {};
+  navLinks.forEach(function (a) { byId[a.getAttribute('href').slice(1)] = a; });
+  var spy = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) {
+        navLinks.forEach(function (a) { a.classList.remove('active'); });
+        var link = byId[e.target.id];
+        if (link) {
+          link.classList.add('active');
+          link.scrollIntoView({ block: 'nearest' });
+        }
+      }
+    });
+  }, { rootMargin: '-15% 0px -75% 0px', threshold: 0 });
+  sections.forEach(function (s) { spy.observe(s); });
+
+  // Copy buttons on code blocks
+  document.querySelectorAll('.code').forEach(function (block) {
+    var pre = block.querySelector('pre');
+    if (!pre) return;
+    var btn = document.createElement('button');
+    btn.className = 'copy';
+    btn.type = 'button';
+    btn.textContent = 'Copy';
+    btn.addEventListener('click', function () {
+      var text = pre.innerText;
+      navigator.clipboard.writeText(text).then(function () {
+        btn.textContent = 'Copied';
+        btn.classList.add('done');
+        setTimeout(function () { btn.textContent = 'Copy'; btn.classList.remove('done'); }, 1600);
+      });
+    });
+    block.appendChild(btn);
+  });
+</script>
+</body>
+</html>

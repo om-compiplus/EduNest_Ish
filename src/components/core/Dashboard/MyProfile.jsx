@@ -4,7 +4,7 @@ import { FiEdit2, FiMail, FiPhone, FiUser, FiCalendar, FiBook, FiEdit, FiBell, F
 import { formattedDate } from "../../../utils/dateFormatter"
 import { ACCOUNT_TYPE } from "../../../utils/constants"
 import { useEffect, useState } from "react"
-import { getUserEnrolledCourses } from "../../../../services/operations/profileAPI"
+import { getUserEnrolledCourses } from "../../../services/operations/profileAPI"
 import ProgressBar from "@ramonak/react-progress-bar"
 
 export default function MyProfile() {
